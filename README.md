@@ -1,4 +1,4 @@
-# Discord Verification
+# Securify
 
 A small web app that verifies people before they get into a Discord server.
 
