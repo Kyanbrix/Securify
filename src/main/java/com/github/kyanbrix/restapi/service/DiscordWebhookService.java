@@ -2,6 +2,7 @@ package com.github.kyanbrix.restapi.service;
 
 import okhttp3.*;
 import org.jspecify.annotations.NonNull;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -19,13 +20,14 @@ import java.util.Map;
 @Service
 public class DiscordWebhookService {
 
-    private static final String WEBHOOK_URL = "https://discord.com/api/webhooks/1472353251578876197/CUL1FXmhAPL1XrPKqE8ghULfmd1jJT1KgZprgEUjUbRyrL3AQT0CsniAG_VaY3UfQ8fQ";
+    private final String WEBHOOK_URL;
 
     private final RestTemplate restTemplate;
 
 
 
-    public DiscordWebhookService() {
+    public DiscordWebhookService(@Value("${webhook.url}") String webhookUrl) {
+        this.WEBHOOK_URL = webhookUrl;
         this.restTemplate = new RestTemplate();
     }
 
