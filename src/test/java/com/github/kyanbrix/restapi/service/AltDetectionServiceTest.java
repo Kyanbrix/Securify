@@ -195,23 +195,22 @@ class AltDetectionServiceTest {
         String description = (String) embedOf(AltDetectionService.buildFlagPayload(
                 rec(OLD_ID, null, "hash1"), List.of(), List.of(withSpecs, withoutSpecs), false, NOW)).get("description");
 
-        assertThat(description).containsPattern("<@100> — user100 \\(ID 100, account [^)]+\\)\n  ↳ `Linux · AMD`")
-                .containsPattern("<@200> — user200 \\(ID 200, account [^)]+\\)\n  ↳ no specs recorded");
+        assertThat(description).containsPattern("<@100> — user100 \\(ID 100, account [^)]+\\)\n" +
+                        " {2}↳ `Linux · AMD`")
+                .containsPattern("<@200> — user200 \\(ID 200, account [^)]+\\)\n" +
+                        " {2}↳ no specs recorded");
     }
 
     @Test
     void worstCaseFlagFitsDiscordEmbedLimits() {
         String worstSpecs = MachineSpecs.sanitize("{" + String.join(",", Stream.of("os", "browser", "screen", "timezone", "language", "cores", "memory", "gpu")
                 .map(k -> "\"" + k + "\":\"" + "_".repeat(80) + "\"").toList()) + "}");
-        List<VerificationRecord> matches = IntStream.rangeClosed(1, 9).mapToObj(i -> {
-            VerificationRecord r = new VerificationRecord(null, "17592884729911706" + i, "_".repeat(32), "abc123", "hash1", worstSpecs, NOW);
-            return r;
-        }).toList();
+        List<VerificationRecord> matches = IntStream.rangeClosed(1, 9).mapToObj(i -> new VerificationRecord(null, "17592884729911706" + i, "_".repeat(32), "abc123", "hash1", worstSpecs, NOW)).toList();
         VerificationRecord newRecord = new VerificationRecord(null, NEW_ID, "_".repeat(32), "abc123", "hash1", worstSpecs, NOW);
 
         Map<String, Object> embed = embedOf(AltDetectionService.buildFlagPayload(newRecord, matches, matches, true, NOW));
         @SuppressWarnings("unchecked")
-        Map<String, Object> field = ((List<Map<String, Object>>) embed.get("fields")).get(0);
+        Map<String, Object> field = ((List<Map<String, Object>>) embed.get("fields")).getFirst();
         String description = (String) embed.get("description");
         int total = ((String) embed.get("title")).length() + description.length() + ((String) field.get("name")).length()
                 + ((String) field.get("value")).length() + FOOTER.length();
@@ -226,6 +225,6 @@ class AltDetectionServiceTest {
 
     @SuppressWarnings("unchecked")
     private static Map<String, Object> embedOf(Map<String, Object> payload) {
-        return ((List<Map<String, Object>>) payload.get("embeds")).get(0);
+        return ((List<Map<String, Object>>) payload.get("embeds")).getFirst();
     }
 }
