@@ -54,7 +54,6 @@ class MachineSpecsTest {
 
     @Test
     void worstCaseCleanedSpecsFitTheDatabaseColumn() {
-        // HTML-escaping (< becomes \u003c) used to blow 734 chars up to 3934 and break the save
         String cleaned = MachineSpecs.sanitize(allKeys("<&'=\\\"".repeat(14)));
 
         assertThat(cleaned).isNotNull().hasSizeLessThanOrEqualTo(2000);
