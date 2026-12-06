@@ -1,0 +1,105 @@
+/* Shared styles for the verification pages (login, verified, already verified) */
+
+:root {
+    --bg: #fdf8f0;
+    --card: #ffffff;
+    --text: #3b2410;
+    --muted: #7a5a3a;
+    --accent: #b45309;
+    --accent-hover: #92400e;
+    --accent-soft: #fef3c7;
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --border: #f1e4d0;
+    --error-bg: #fef2f2;
+    --error-text: #b91c1c;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', system-ui, sans-serif;
+    line-height: 1.5;
+}
+
+.card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    box-shadow: 0 10px 30px rgba(92, 61, 30, 0.08);
+    text-align: center;
+}
+
+.icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 24px;
+}
+
+.icon.success {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+}
+
+.btn {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn:hover:not(:disabled) { background: var(--accent-hover); }
+.btn:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn .fa-discord { font-size: 1.25rem; }
+
+.footer {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 400px) {
+    .card { padding: 24px 18px; }
+    h1 { font-size: 1.3rem; }
+}
