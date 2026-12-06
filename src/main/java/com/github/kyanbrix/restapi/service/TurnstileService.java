@@ -12,10 +12,6 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.Map;
 
-/**
- * Verifies Cloudflare Turnstile tokens server-side.
- * See https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
- */
 @Service
 public class TurnstileService {
 
