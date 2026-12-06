@@ -3,82 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verification Successful</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Already Verified</title>
 
     <link rel="icon" type="image/png" href="check.png">
-    <style>
-        /* Flexbox centering magic */
-        body {
-            background-color: #0f1113;
-            height: 100vh;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        .success-card {
-            max-width: 420px;
-            width: 90%;
-            background-color: #1e1f22;
-            border: 1px solid #2b2d31;
-            border-radius: 12px;
-            padding: 2.5rem;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-            color: #f2f3f5;
-        }
-
-        .icon-circle {
-            width: 70px;
-            height: 70px;
-            background-color: rgba(35, 165, 89, 0.1); /* Soft green glow */
-            color: #23a559; /* Discord Green */
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1.5rem;
-        }
-
-        .btn-success-custom {
-            background-color: #23a559;
-            color: white;
-            border: none;
-            padding: 10px;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-
-        .btn-success-custom:hover {
-            background-color: #1a7d44;
-            color: white;
-        }
-
-        .text-muted-custom {
-            color: #b5bac1 !important;
-        }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
+<main class="card">
+    <div class="icon success" aria-hidden="true"><i class="fas fa-circle-check"></i></div>
 
-<div class="success-card text-center">
-    <div class="icon-circle">
-        <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" viewBox="0 0 16 16">
-            <path d="M10.067.87a2.89 2.89 0 0 0-4.134 0l-.622.638-.89-.011a2.89 2.89 0 0 0-2.924 2.924l.01.89-.636.622a2.89 2.89 0 0 0 0 4.134l.637.622-.011.89a2.89 2.89 0 0 0 2.924 2.924l.89-.01.622.636a2.89 2.89 0 0 0 4.134 0l.622-.637.89.011a2.89 2.89 0 0 0 2.924-2.924l-.01-.89.636-.622a2.89 2.89 0 0 0 0-4.134l-.637-.622.011-.89a2.89 2.89 0 0 0-2.924-2.924l-.89.01-.622-.636zm.287 5.984-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7 8.793l2.646-2.647a.5.5 0 0 1 .708.708z"/>
-        </svg>
-    </div>
+    <h1>Already Verified</h1>
+    <p class="subtitle">Your account is already verified in this server, so there's nothing else to do.</p>
 
-    <h3 class="fw-bold mb-2">Already Verified</h3>
-    <p class="text-muted-custom mb-4">
-        You are already a verified member of <strong>Café au Chat</strong>. You have full access to all community channels.
-    </p>
-
-    <a href="https://discord.com/channels/@me" class="btn btn-success-custom w-100 rounded-2 text-decoration-none">
-        Return to Discord
+    <a class="btn" id="discordLink" href="https://discord.com/channels/@me">
+        <i class="fab fa-discord" aria-hidden="true"></i> Open the server
     </a>
-</div>
 
+    <p class="footer">You can close this tab.</p>
+</main>
+
+<script>
+    // Link straight to the server if we know its ID
+    const guild = new URLSearchParams(window.location.search).get('guild');
+    if (guild && /^\d+$/.test(guild)) {
+        document.getElementById('discordLink').href = 'https://discord.com/channels/' + guild;
+    }
+</script>
 </body>
 </html>

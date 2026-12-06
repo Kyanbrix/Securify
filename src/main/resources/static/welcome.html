@@ -12,55 +12,278 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Café au Chat">
 
-    <!-- Theme color for mobile browsers -->
     <meta name="theme-color" content="#FAFAD2">
-
     <link rel="icon" type="image/png" href="coffee.png">
 
-
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ["Manrope", "sans-serif"],
-                        serif: ["Playfair Display", "serif"]
-                    }
-                }
-            }
-        };
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --amber:     #c8860a;
+            --amber-dk:  #92600a;
+            --brown:     #5c3d1e;
+            --brown-dk:  #3b2410;
+            --smoke:     rgba(255,255,255,0.72);
+            --border:    rgba(180,130,60,0.22);
+            --shadow:    rgba(80,40,10,0.13);
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #fdf8f0;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--brown-dk);
+            overflow-x: hidden;
+        }
+
+        .bg-scene {
+            position: fixed; inset: 0; z-index: 0;
+            background:
+                    radial-gradient(ellipse 80% 60% at 10% 0%,   rgba(200,134,10,0.13) 0%, transparent 60%),
+                    radial-gradient(ellipse 60% 50% at 90% 100%, rgba(146,96,10,0.12)  0%, transparent 55%),
+                    linear-gradient(160deg, #fdf6e8 0%, #faefd8 50%, #f5e6c8 100%);
+        }
+
+        .blob { position: fixed; border-radius: 50%; filter: blur(72px); pointer-events: none; z-index: 0; }
+        .blob-1 { width: 420px; height: 420px; top: -100px; right: -80px; background: rgba(245,200,100,0.22); }
+        .blob-2 { width: 340px; height: 340px; bottom: -80px; left: -60px; background: rgba(200,140,60,0.18); }
+
+        .page {
+            position: relative; z-index: 1;
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 40px 24px;
+        }
+
+        /* ── Single Card ── */
+        .card {
+            width: 100%;
+            max-width: 960px;
+            background: var(--smoke);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 52px 52px 52px 52px;
+            box-shadow: 0 8px 48px var(--shadow), 0 1px 0 rgba(255,255,255,0.8) inset;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 48px;
+            animation: fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        /* Left: text content */
+        .card-content {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .badge {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: linear-gradient(135deg, rgba(200,134,10,0.14), rgba(200,134,10,0.06));
+            border: 1px solid rgba(200,134,10,0.30);
+            border-radius: 999px;
+            padding: 5px 14px 5px 10px;
+            font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--amber-dk);
+            margin-bottom: 22px; width: fit-content;
+        }
+
+        .badge-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--amber);
+            box-shadow: 0 0 0 3px rgba(200,134,10,0.2);
+            animation: pulse 2.4s ease-in-out infinite;
+        }
+
+        .card-content h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+            font-weight: 700; line-height: 1.12;
+            color: var(--brown-dk); letter-spacing: -0.01em;
+            margin-bottom: 16px;
+        }
+
+        .card-content h1 em { font-style: italic; color: var(--amber-dk); }
+
+        .card-content p {
+            font-size: 0.97rem; line-height: 1.72;
+            color: var(--brown); opacity: 0.85;
+            margin-bottom: 32px;
+        }
+
+        .divider {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 28px;
+        }
+        .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); }
+        .divider-icon { font-size: 1rem; opacity: 0.5; }
+
+        .btn-join {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(135deg, var(--amber-dk) 0%, var(--amber) 100%);
+            color: #fdf8f0;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem; font-weight: 600;
+            padding: 14px 30px; border-radius: 14px;
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(146,96,10,0.35), 0 1px 0 rgba(255,255,255,0.12) inset;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            width: fit-content;
+        }
+        .btn-join:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(146,96,10,0.42), 0 1px 0 rgba(255,255,255,0.12) inset;
+        }
+        .btn-arrow { width: 18px; height: 18px; transition: transform 0.18s ease; }
+        .btn-join:hover .btn-arrow { transform: translateX(3px); }
+
+        .card-footer {
+            margin-top: 22px; font-size: 0.76rem;
+            color: var(--brown); opacity: 0.5;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        /* Right: widget */
+        .card-widget {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .widget-header {
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .widget-icon {
+            width: 26px; height: 26px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--amber-dk), var(--amber));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; flex-shrink: 0;
+        }
+
+        .widget-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem; font-weight: 600;
+            color: var(--brown-dk);
+        }
+
+        .online-pill {
+            margin-left: auto;
+            display: inline-flex; align-items: center; gap: 5px;
+            background: rgba(60,180,80,0.10);
+            border: 1px solid rgba(60,180,80,0.22);
+            border-radius: 999px; padding: 3px 9px;
+            font-size: 0.68rem; font-weight: 600;
+            color: #2e7d32; letter-spacing: 0.04em;
+        }
+        .online-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: #4caf50;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .widget-frame {
+            border-radius: 16px; overflow: hidden;
+            border: 1px solid rgba(180,130,60,0.15);
+            box-shadow: 0 2px 16px rgba(80,40,10,0.08) inset;
+        }
+        .widget-frame iframe { display: block; }
+
+        /* vertical separator inside card */
+        .card-sep {
+            width: 1px;
+            align-self: stretch;
+            background: linear-gradient(to bottom, transparent, var(--border), transparent);
+            flex-shrink: 0;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.45; }
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-amber-50 text-amber-950 font-sans">
-    <div class="relative isolate min-h-screen overflow-hidden">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(146,64,14,0.18),transparent_36%),radial-gradient(circle_at_80%_20%,_rgba(120,53,15,0.18),transparent_38%),linear-gradient(to_bottom,_#fffbeb,_#fef3c7)]"></div>
-        <div class="absolute -top-20 -right-14 h-72 w-72 rounded-full bg-amber-300/30 blur-3xl"></div>
-        <div class="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-orange-300/30 blur-3xl"></div>
+<body>
 
-        <main class="relative mx-auto flex min-h-screen max-w-4xl items-center justify-center px-6 py-16">
-            <section class="w-full rounded-3xl border border-amber-200/70 bg-white/75 p-8 shadow-2xl shadow-amber-900/15 backdrop-blur md:p-12">
-                <p class="mb-5 inline-flex rounded-full border border-amber-300/80 bg-amber-100 px-4 py-1 text-sm font-semibold tracking-wide text-amber-800">
-                    Café au Chat
-                </p>
-                <h1 class="font-serif text-4xl font-extrabold leading-tight text-amber-900 md:text-5xl">
-                    Join Our Café Discord
-                </h1>
-                <p class="mt-5 max-w-2xl text-base text-amber-800/90 md:text-lg">
-                    Fresh updates, cozy chats, and a welcoming crew are waiting inside. Enter through the button below to continue to your secure login page.
-                </p>
+<div class="bg-scene"></div>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
 
-                <div class="mt-10 flex justify-center">
-                    <a href="https://discord-verification.up.railway.app/verify"
-                       class="inline-flex items-center justify-center rounded-xl bg-amber-700 px-7 py-4 text-lg font-bold text-amber-50 shadow-lg shadow-amber-800/30 transition hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-amber-50">
-                        Join Server
-                    </a>
-                </div>
-            </section>
-        </main>
+<div class="page">
+    <div class="card">
+
+        <!-- Left: text -->
+        <div class="card-content">
+            <div class="badge">
+                <span class="badge-dot"></span>
+                Café au Chat
+            </div>
+
+            <h1>Join Our<br><em>Cozy Corner</em><br>on Discord</h1>
+
+            <p>Fresh updates, cozy chats, and a welcoming crew are waiting inside. Step through the door below to continue to your secure login.</p>
+
+            <div class="divider">
+                <span class="divider-line"></span>
+                <span class="divider-icon">☕</span>
+                <span class="divider-line"></span>
+            </div>
+
+            <a href="/verify" class="btn-join">
+                Enter the Café
+                <svg class="btn-arrow" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="9" x2="15" y2="9"/>
+                    <polyline points="10 4 15 9 10 14"/>
+                </svg>
+            </a>
+
+            <p class="card-footer">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Secure login via Discord OAuth
+            </p>
+        </div>
+
+        <!-- Vertical separator -->
+        <div class="card-sep"></div>
+
+        <!-- Right: Discord widget (inside the same card) -->
+        <div class="card-widget">
+            <div class="widget-header">
+                <div class="widget-icon">☕</div>
+                <span class="widget-title">Who's Online</span>
+                <span class="online-pill">
+                        <span class="online-dot"></span>
+                        Live
+                    </span>
+            </div>
+            <div class="widget-frame">
+                <iframe
+                        src="https://discord.com/widget?id=1469324454470353163&theme=dark"
+                        width="350"
+                        height="500"
+                        allowtransparency="true"
+                        frameborder="0"
+                        sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+                ></iframe>
+            </div>
+        </div>
+
     </div>
+</div>
+
 </body>
 </html>

@@ -5,419 +5,90 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verification Canceled</title>
 
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
     <link rel="icon" type="image/png" href="error.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        .icon.error {
+            background: var(--error-bg);
+            color: var(--error-text);
         }
 
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .cancel-container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-            max-width: 500px;
-            width: 100%;
-            animation: fadeInUp 0.6s ease-out;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .cancel-header {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            padding: 50px 30px;
-            text-align: center;
-            color: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .cancel-header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-            animation: pulse 3s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-            50% {
-                transform: scale(1.1);
-                opacity: 0.8;
-            }
-        }
-
-        .cancel-icon {
-            width: 80px;
-            height: 80px;
-            background: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 20px;
-            position: relative;
-            z-index: 1;
-            animation: scaleIn 0.5s ease-out 0.3s backwards;
-        }
-
-        @keyframes scaleIn {
-            from {
-                transform: scale(0);
-            }
-            to {
-                transform: scale(1);
-            }
-        }
-
-        .cancel-icon i {
-            font-size: 40px;
-            color: #f5576c;
-        }
-
-        .cancel-header h1 {
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 10px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .cancel-header p {
-            font-size: 16px;
-            opacity: 0.95;
-            font-weight: 300;
-            position: relative;
-            z-index: 1;
-        }
-
-        .cancel-body {
-            padding: 40px 30px;
-        }
-
-        .info-card {
-            background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
-            border-left: 4px solid #f5576c;
+        .permissions {
+            margin-top: 16px;
+            border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 25px;
+            text-align: left;
+            font-size: 0.9rem;
         }
 
-        .info-card-icon {
-            display: flex;
-            gap: 15px;
-            align-items: flex-start;
-        }
-
-        .info-card-icon i {
-            font-size: 24px;
-            color: #f5576c;
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
-
-        .info-card h4 {
-            font-size: 16px;
+        .permissions summary {
+            padding: 12px 14px;
             font-weight: 600;
-            color: #c92a3a;
-            margin-bottom: 8px;
+            cursor: pointer;
         }
 
-        .info-card p {
-            font-size: 14px;
-            color: #495057;
-            line-height: 1.6;
-            margin: 0;
-        }
+        .permissions summary:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; border-radius: 10px; }
 
-        .reasons-list {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 25px;
-        }
-
-        .reasons-list h4 {
-            font-size: 15px;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 12px;
-        }
-
-        .reasons-list ul {
-            margin: 0;
-            padding-left: 20px;
-        }
-
-        .reasons-list li {
-            font-size: 14px;
-            color: #546e7a;
-            line-height: 1.8;
-            margin-bottom: 8px;
-        }
-
-        .reasons-list li:last-child {
-            margin-bottom: 0;
-        }
-
-        .action-buttons {
-            display: flex;
-            flex-direction: column;
+        .permissions-body {
+            padding: 0 14px 14px;
+            display: grid;
             gap: 12px;
         }
 
-        .btn-primary-custom {
-            padding: 14px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
+        .permissions h2 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 4px;
         }
 
-        .btn-primary-custom:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-            color: white;
+        .permissions ul {
+            list-style: none;
+            display: grid;
+            gap: 4px;
+            color: var(--muted);
         }
 
-        .btn-secondary-custom {
-            padding: 14px;
-            background: white;
-            color: #667eea;
-            border: 2px solid #667eea;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .btn-secondary-custom:hover {
-            background: #f8f9fa;
-            color: #667eea;
-            transform: translateY(-2px);
-        }
-
-        .btn-text-custom {
-            padding: 14px;
-            background: transparent;
-            color: #95a5a6;
-            border: none;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-text-custom:hover {
-            background: #f8f9fa;
-            color: #667eea;
-        }
-
-        .reassurance {
-            background: #e7f5ff;
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 20px;
-            text-align: center;
-        }
-
-        .reassurance i {
-            font-size: 20px;
-            color: #1971c2;
-            margin-bottom: 8px;
-        }
-
-        .reassurance p {
-            font-size: 13px;
-            color: #1864ab;
-            margin: 0;
-            line-height: 1.5;
-        }
+        .permissions li i { width: 18px; }
+        .permissions .yes { color: var(--success); }
+        .permissions .no { color: var(--error-text); }
     </style>
 </head>
 <body>
-<div class="cancel-container">
-    <div class="cancel-header">
-        <div class="cancel-icon">
-            <i class="fas fa-times-circle"></i>
-        </div>
-        <h1>Verification Canceled</h1>
-        <p>You chose not to authorize</p>
-    </div>
+<main class="card">
+    <div class="icon error" aria-hidden="true"><i class="fas fa-xmark"></i></div>
 
-    <div class="cancel-body">
-        <div class="info-card">
-            <div class="info-card-icon">
-                <i class="fas fa-info-circle"></i>
-                <div>
-                    <h4>What happened?</h4>
-                    <p>You clicked "Cancel" or denied the authorization request on Discord. No information was shared, and no changes were made to your account.</p>
-                </div>
+    <h1>Verification Canceled</h1>
+    <p class="subtitle">You canceled the request on Discord. Nothing was shared and your account wasn't changed.</p>
+
+    <a class="btn" href="/verify">
+        <i class="fas fa-rotate-right" aria-hidden="true"></i> Try again
+    </a>
+
+    <details class="permissions">
+        <summary>What access is needed?</summary>
+        <div class="permissions-body">
+            <div>
+                <h2>We ask for</h2>
+                <ul>
+                    <li><i class="fas fa-check yes" aria-hidden="true"></i> Your username, user ID and avatar</li>
+                    <li><i class="fas fa-check yes" aria-hidden="true"></i> Permission to add you to the server</li>
+                </ul>
             </div>
+            <div>
+                <h2>We never see</h2>
+                <ul>
+                    <li><i class="fas fa-xmark no" aria-hidden="true"></i> Your messages or DMs</li>
+                    <li><i class="fas fa-xmark no" aria-hidden="true"></i> Your email, friends or other servers</li>
+                </ul>
+            </div>
+            <p class="footer" style="margin-top:0">You can remove access anytime in Discord: User Settings &rarr; Authorized Apps.</p>
         </div>
-
-        <div class="reasons-list">
-            <h4>Common reasons for canceling:</h4>
-            <ul>
-                <li>Not ready to verify right now</li>
-                <li>Want to review what permissions are requested</li>
-                <li>Accidentally clicked the verification link</li>
-                <li>Prefer to verify later</li>
-            </ul>
-        </div>
-
-        <div class="action-buttons">
-            <a href="https://discord-verification.up.railway.app/auth/discord/login" class="btn-primary-custom">
-                <i class="fas fa-redo"></i>
-                Try Again
-            </a>
-
-            <a href="#" class="btn-secondary-custom" onclick="showHelp(); return false;">
-                <i class="fas fa-question-circle"></i>
-                What Access is Needed?
-            </a>
-
-        </div>
-
-        <div class="reassurance">
-            <i class="fas fa-shield-alt"></i>
-            <p><strong>Your privacy matters.</strong> We only request the minimum permissions needed to verify your identity. You can always try again when you're ready.</p>
-        </div>
-    </div>
-</div>
-
-<!-- Bootstrap 5 JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-    // Show what permissions are needed
-    function showHelp() {
-        const helpText = `
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📋 PERMISSIONS WE REQUEST:
-
-✅ Basic Account Info (identify)
-• Your Discord username
-• Your user ID
-• Your avatar
-
-✅ Email Address (email)
-• To contact you if needed
-• For account verification
-
-✅ Guild Membership (guilds.join)
-• To add you to our server
-• To assign you the verified role
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔒 WHAT WE DON'T ACCESS:
-
-❌ Your messages
-❌ Your friends list
-❌ Your DMs
-❌ Your settings
-❌ Your other servers
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-💡 WHY WE NEED THIS:
-
-We need to:
-1. Confirm your identity
-2. Add you to our Discord server
-3. Give you the "Verified" role
-4. Prevent bot abuse
-
-You can revoke access anytime in
-Discord Settings → Authorized Apps
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        `;
-
-        alert(helpText);
-    }
-
-    // Check URL params for specific error messages
-    const urlParams = new URLSearchParams(window.location.search);
-    const errorType = urlParams.get('error');
-
-    if (errorType === 'access_denied') {
-        console.log('User denied access on Discord');
-    } else if (errorType === 'turnstile_failed') {
-        // Redirect to login with turnstile error
-        window.location.href = '/login.html?error=turnstile_failed';
-    }
-
-    // Auto-redirect after 30 seconds (optional)
-    let countdown = 30;
-    const autoRedirect = false; // Set to true to enable auto-redirect
-
-    if (autoRedirect) {
-        const timer = setInterval(() => {
-            countdown--;
-            if (countdown <= 0) {
-                clearInterval(timer);
-                window.location.href = '/login.html';
-            }
-        }, 1000);
-    }
-</script>
+    </details>
+</main>
 </body>
 </html>
