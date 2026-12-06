@@ -99,7 +99,19 @@ To run the tests (they need the local database running):
 sh ./gradlew test
 ```
 
-There's also a `Dockerfile` if you'd rather build an image.
+### Or with Docker
+
+```bash
+docker build -t discord-verification .
+
+docker run --rm -p 8080:8080 \
+  --env-file .env \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/postgres \
+  --add-host=host.docker.internal:host-gateway \
+  discord-verification
+```
+
+Your `.env` is never copied into the image; `--env-file` hands the secrets over when the container starts. Inside a container `localhost` means the container itself, so `SPRING_DATASOURCE_URL` points the app at the database on your machine instead. The image doesn't run the tests, so run `sh ./gradlew test` first.
 
 ## Project layout
 
