@@ -7,9 +7,17 @@ import com.github.kyanbrix.restapi.MemberResource;
 import com.github.kyanbrix.restapi.TokenResponse;
 import com.github.kyanbrix.restapi.service.DiscordWebhookService;
 import com.github.kyanbrix.restapi.service.TokenService;
+import com.github.kyanbrix.restapi.service.AltDetectionService;
+import com.github.kyanbrix.restapi.service.TurnstileService;
+import com.github.kyanbrix.restapi.utils.ClientIp;
+import com.github.kyanbrix.restapi.utils.Constant;
+import com.github.kyanbrix.restapi.utils.IpHasher;
+import com.github.kyanbrix.restapi.utils.MachineSpecs;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import okhttp3.*;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +34,8 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -52,8 +62,13 @@ public class DiscordAuthController {
     @Value("${discord.auth.url}")
     private String AUTHORIZE_URL;
 
-    @Value("${discord.redirect.uri}")
-    private String REDIRECT_URI;
+    /**
+     * The redirect_uri inside Constant.REDIRECT_URI. Discord requires the token exchange
+     * to send exactly the same value, so it is read from the constant instead of set twice.
+     */
+    private static final String REDIRECT_URI = URLDecoder.decode(
+            UriComponentsBuilder.fromUriString(Constant.REDIRECT_URI).build().getQueryParams().getFirst("redirect_uri"),
+            StandardCharsets.UTF_8);
 
 
 
@@ -63,33 +78,87 @@ public class DiscordAuthController {
     @Autowired
     private DiscordWebhookService webhookService;
 
+    @Autowired
+    private TurnstileService turnstileService;
+
+    @Autowired
+    private AltDetectionService altDetectionService;
+
+    @Autowired
+    private IpHasher ipHasher;
+
+    /** Proxy header holding the real client IP (e.g. CF-Connecting-IP); empty = use the connection address. */
+    @Value("${alt-check.client-ip-header:}")
+    private String clientIpHeader;
+
+    /** Session keys for the FingerprintJS visitor ID and machine specs, carried from /login to /redirect. */
+    private static final String VISITOR_ID_SESSION_KEY = "fp";
+    private static final String SPECS_SESSION_KEY = "specs";
+
     @Value("${guild.id}")
     private String GUILD_ID;
+
+    /** Role given to members once they pass verification. */
+    @Value("${role.verified.id}")
+    private String VERIFIED_ROLE_ID;
+
+    /** Members holding any of these roles are treated as already verified. */
+    @Value("${role.already-verified.ids}")
+    private List<String> ALREADY_VERIFIED_ROLE_IDS;
 
     private static final String DISCORD_URL_BASE = "https://discord.com/api/v10";
 
 
 
-
-
-
     @GetMapping("/login")
-    public void login(HttpServletResponse response) throws IOException {
+    public void login(@RequestParam(value = "cf-token", required = false) String turnstileToken,
+                      @RequestParam(value = "fp", required = false) String visitorId,
+                      @RequestParam(value = "specs", required = false) String specs,
+                      HttpServletRequest request,
+                      HttpSession session,
+                      HttpServletResponse response) throws IOException {
 
-        response
-                .sendRedirect("https://discord.com/oauth2/authorize?client_id=1470149609073545377&response_type=code&redirect_uri=https%3A%2F%2Fdiscord-verification.up.railway.app%2Fauth%2Fdiscord%2Fredirect&scope=identify+guilds+guilds.join");
+        // Cloudflare passes the real visitor IP in this header when proxied; it's optional for siteverify.
+        String clientIp = request.getHeader("CF-Connecting-IP");
 
+        if (!turnstileService.verify(turnstileToken, clientIp)) {
+            response.sendRedirect("/verify?error=turnstile_failed");
+            return;
+        }
+
+        // Kept until the OAuth callback; AltDetectionService validates the value before using it.
+        if (visitorId != null) {
+            session.setAttribute(VISITOR_ID_SESSION_KEY, visitorId);
+        } else {
+            session.removeAttribute(VISITOR_ID_SESSION_KEY);
+        }
+
+        String cleanSpecs = MachineSpecs.sanitize(specs);
+        if (cleanSpecs != null) {
+            session.setAttribute(SPECS_SESSION_KEY, cleanSpecs);
+        } else {
+            session.removeAttribute(SPECS_SESSION_KEY);
+        }
+
+        response.sendRedirect(Constant.REDIRECT_URI);
     }
 
     @GetMapping("/redirect")
-    public void callback(@RequestParam(value = "code", required = false) String code,@RequestParam(value = "error",required = false) String error, HttpServletResponse response) {
+    public void callback(@RequestParam(value = "code", required = false) String code,@RequestParam(value = "error",required = false) String error, HttpServletRequest request, HttpSession session, HttpServletResponse response) {
+
+        String visitorId = (String) session.getAttribute(VISITOR_ID_SESSION_KEY);
+        String specs = (String) session.getAttribute(SPECS_SESSION_KEY);
+        session.removeAttribute(VISITOR_ID_SESSION_KEY);
+        session.removeAttribute(SPECS_SESSION_KEY);
 
         try {
 
             if (error != null) {
 
                 if (error.equals("access_denied")) {
-                    response.sendRedirect("/cancel-login.html?error="+error);
+                    response.sendRedirect("/cancel-login.html");
+                } else {
+                    response.sendRedirect("/verify?error=auth_failed");
                 }
 
                 return;
@@ -104,14 +173,14 @@ public class DiscordAuthController {
 
                 System.out.println("User is an Admin");
                 tokenService.revokeToken(tokenResponse.getAccess_token());
-                response.sendRedirect("/admin-prompt.html");
+                response.sendRedirect("/admin-prompt.html?guild=" + GUILD_ID);
                 return;
 
             } else if (isUserIfAlreadyVerified(userModel.getId())) {
 
                 System.out.println("User is already verified");
                 tokenService.revokeToken(tokenResponse.getAccess_token());
-                response.sendRedirect("/user-verified-prompt.html");
+                response.sendRedirect("/user-verified-prompt.html?guild=" + GUILD_ID);
 
                 return;
             }
@@ -119,10 +188,20 @@ public class DiscordAuthController {
 
             validateMember(userModel.getId(),tokenResponse.getAccess_token(),userModel.getUsername(),userModel.getAvatar());
 
+            // Flag possible alt accounts to staff; never blocks verification.
+            try {
+                altDetectionService.recordVerification(userModel.getId(), userModel.getUsername(), visitorId,
+                        ipHasher.hash(ClientIp.resolve(request, clientIpHeader)), specs);
+            } catch (Exception e) {
+                System.out.println("Alt detection failed: " + e.getMessage());
+            }
+
             String verifiedUrl = UriComponentsBuilder.fromPath("/verified.html")
                     .queryParam("username", userModel.getUsername())
                     .queryParam("id", userModel.getId())
+                    .queryParam("guild", GUILD_ID)
                     .queryParam("avatar", String.format("https://cdn.discordapp.com/avatars/%s/%s.png?size=64",userModel.getId(),userModel.getAvatar()))
+                    .encode()
                     .build()
                     .toUriString();
 
@@ -132,6 +211,11 @@ public class DiscordAuthController {
         }catch (Exception e) {
 
             System.out.println(e.getMessage());
+
+            try {
+                if (!response.isCommitted()) response.sendRedirect("/verify?error=auth_failed");
+            } catch (IOException ignored) {
+            }
         }
 
     }
@@ -184,7 +268,7 @@ public class DiscordAuthController {
 
     private void addRoleToMember(String userId, String access_token,String userName,String user_avatar) {
 
-        String url = String.format("%s/guilds/1469324454470353163/members/%s/roles/1472336089657114745",DISCORD_URL_BASE,userId);
+        String url = String.format("%s/guilds/%s/members/%s/roles/%s",DISCORD_URL_BASE,GUILD_ID,userId,VERIFIED_ROLE_ID);
 
         final String AVATAR_URL = String.format("https://cdn.discordapp.com/avatars/%s/%s.png",userId,user_avatar);
 
@@ -198,7 +282,7 @@ public class DiscordAuthController {
 
         Map<String, Object> requestBody = new HashMap<>();
         requestBody.put("access_token",access_token);
-        requestBody.put("roles","1472336089657114745");
+        requestBody.put("roles",VERIFIED_ROLE_ID);
 
         HttpEntity<Map<String,Object>> req = new HttpEntity<>(requestBody,headers);
 
@@ -217,7 +301,7 @@ public class DiscordAuthController {
 
 
     public void addMemberToGuild(String userId, String access_token, String userName, String user_avatar) {
-        String url = String.format("%s/guilds/1469324454470353163/members/%s",DISCORD_URL_BASE,userId);
+        String url = String.format("%s/guilds/%s/members/%s",DISCORD_URL_BASE,GUILD_ID,userId);
 
         RestTemplate restTemplate = new RestTemplate();
 
@@ -253,7 +337,7 @@ public class DiscordAuthController {
         OkHttpClient client = new OkHttpClient();
 
         Request request = new Request.Builder()
-                .url(String.format("%s/guilds/1469324454470353163/members/%s",DISCORD_URL_BASE,userId))
+                .url(String.format("%s/guilds/%s/members/%s",DISCORD_URL_BASE,GUILD_ID,userId))
                 .header("Authorization","Bot "+TOKEN)
                 .build();
 
@@ -331,7 +415,7 @@ public class DiscordAuthController {
 
 
         Request request = new Request.Builder()
-            .url(DISCORD_URL_BASE+"/guilds/1469324454470353163")
+            .url(DISCORD_URL_BASE+"/guilds/"+GUILD_ID)
                 .addHeader("Authorization","Bot "+ TOKEN)
                 .addHeader("Content-Type","application/json")
 
@@ -366,7 +450,7 @@ public class DiscordAuthController {
         OkHttpClient client = new OkHttpClient();
 
         Request request = new Request.Builder()
-                .url(String.format(DISCORD_URL_BASE+"/guilds/1469324454470353163/members/%s",userId))
+                .url(String.format("%s/guilds/%s/members/%s",DISCORD_URL_BASE,GUILD_ID,userId))
                 .addHeader("Authorization","Bot "+TOKEN)
                 .get()
                 .build();
@@ -381,7 +465,7 @@ public class DiscordAuthController {
 
                 MemberResource memberResource = gson.fromJson(data, MemberResource.class);
 
-                return memberResource.roles.contains("1472336089657114745") || memberResource.roles.contains("1469573549076250665") || memberResource.roles.contains("1469571441098883249") || memberResource.roles.contains("1469570813413032027");
+                return memberResource.roles.stream().anyMatch(ALREADY_VERIFIED_ROLE_IDS::contains);
 
             }
 
